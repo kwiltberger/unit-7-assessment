@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 7 Assessment Quiz</title>
+
+  <style>
+    :root {
+      --navy:#0f2d44;
+      --blue:#2f80a8;
+      --light-blue:#f0f7fb;
+      --green:#3ca65c;
+      --light-green:#eefaf1;
+      --yellow:#f2b705;
+      --light-yellow:#fff8e6;
+      --purple:#9c64a6;
+      --light-purple:#f3e5f5;
+      --red:#b42318;
+      --light-red:#fff0f0;
+      --border:#d6e6ef;
+      --text:#1f2933;
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:linear-gradient(135deg, #f0f7fb, #eefaf1);
+      color:var(--text);
+      line-height:1.5;
+    }
+
+    .page {
+      max-width:900px;
+      margin:0 auto;
+      padding:20px;
+    }
+
+    .header {
+      background:var(--navy);
+      color:white;
+      padding:28px;
+      border-radius:16px;
+      text-align:center;
+    }
+
+    .header h1 {
+      margin:0;
+      font-size:34px;
+    }
+
+    .card {
+      background:white;
+      border:1px solid var(--border);
+      border-left:8px solid var(--blue);
+      padding:20px;
+      border-radius:14px;
+      margin-top:18px;
+      box-shadow:0 6px 16px rgba(15,45,68,0.08);
+    }
+
+    .yellow { background:var(--light-yellow); border-left-color:var(--yellow); }
+    .green { background:var(--light-green); border-left-color:var(--green); }
+    .purple { background:var(--light-purple); border-left-color:var(--purple); }
+    .red { background:var(--light-red); border-left-color:var(--red); }
+
+    h2, h3 { color:var(--navy); }
+
+    button {
+      background:var(--navy);
+      color:white;
+      border:none;
+      padding:12px 18px;
+      border-radius:10px;
+      font-weight:bold;
+      cursor:pointer;
+      margin-top:10px;
+      font-size:15px;
+    }
+
+    button:hover { opacity:0.9; }
+
+    .hidden { display:none; }
+
+    .timer {
+      font-size:24px;
+      font-weight:bold;
+      color:var(--red);
+      background:white;
+      border:2px solid var(--red);
+      border-radius:10px;
+      padding:10px;
+      display:inline-block;
+      margin-bottom:12px;
+    }
+
+    .choice {
+      display:block;
+      background:#f6f9fb;
+      border:1px solid var(--border);
+      padding:12px;
+      border-radius:10px;
+      margin:10px 0;
+      cursor:pointer;
+    }
+
+    .choice:hover {
+      background:#eefaf1;
+    }
+
+    input[type="radio"] {
+      margin-right:10px;
+    }
+
+    .feedback {
+      display:none;
+      padding:12px;
+      border-radius:10px;
+      margin-top:12px;
+      font-weight:bold;
+    }
+
+    .feedback.good {
+      display:block;
+      background:var(--light-green);
+      border-left:8px solid var(--green);
+    }
+
+    .feedback.bad {
+      display:block;
+      background:var(--light-red);
+      border-left:8px solid var(--red);
+      color:var(--red);
+    }
+
+    .code {
+      font-size:28px;
+      font-weight:bold;
+      background:white;
+      border:2px dashed var(--purple);
+      padding:16px;
+      border-radius:12px;
+      text-align:center;
+      margin-top:14px;
+    }
+
+    table {
+      border-collapse:collapse;
+      margin-top:10px;
+      width:100%;
+      max-width:600px;
+    }
+
+    th {
+      background:var(--navy);
+      color:white;
+    }
+
+    th, td {
+      border:1px solid var(--border);
+      padding:8px;
+      text-align:center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <header class="header">
+      <h1>Unit 7 Assessment Quiz</h1>
+      <p>Statistics: Data Distributions, Displays & Frequency Tables</p>
+    </header>
+
+    <section id="intro" class="card yellow">
+      <h2>Directions</h2>
+      <p>You will answer one question at a time.</p>
+      <p>You must answer the current question correctly before moving to the next question.</p>
+      <p>Each question has a <strong>1-minute timer</strong>.</p>
+      <p>If time runs out, the quiz will close and you will need to restart.</p>
+      <p>When you complete the quiz, you will receive a completion code to submit.</p>
+      <button onclick="startQuiz()">Start Unit 7 Assessment</button>
+    </section>
+
+    <section id="quiz" class="card hidden">
+      <div class="timer" id="timer">1:00</div>
+      <h2 id="questionNumber"></h2>
+      <div id="questionText"></div>
+      <div id="choices"></div>
+      <button onclick="submitAnswer()">Submit Answer</button>
+      <div id="feedback" class="feedback"></div>
+    </section>
+
+    <section id="locked" class="card red hidden">
+      <h2>Time Expired</h2>
+      <p>The question was not submitted within 1 minute.</p>
+      <p>Please restart the quiz and try again.</p>
+    </section>
+
+    <section id="complete" class="card purple hidden">
+      <h2>Assessment Complete!</h2>
+      <p>You answered all questions correctly.</p>
+      <p>Submit this completion code:</p>
+      <div id="completionCode" class="code"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const questions = [
+      {
+        text: "Find the mean of this data set: 4, 6, 8, 10, 12",
+        choices: ["6", "8", "10", "12"],
+        answer: "8"
+      },
+      {
+        text: "Find the median of this data set: 3, 5, 7, 9, 15",
+        choices: ["5", "7", "9", "15"],
+        answer: "7"
+      },
+      {
+        text: "Find the mode of this data set: 2, 4, 4, 6, 7, 7, 7, 9",
+        choices: ["4", "6", "7", "9"],
+        answer: "7"
+      },
+      {
+        text: "Find the range of this data set: 5, 8, 10, 14, 20",
+        choices: ["10", "12", "15", "20"],
+        answer: "15"
+      },
+      {
+        text: "If Q1 = 6 and Q3 = 18, what is the interquartile range?",
+        choices: ["6", "10", "12", "24"],
+        answer: "12"
+      },
+      {
+        text: "Identify the outlier: 8, 9, 10, 11, 12, 45",
+        choices: ["8", "12", "45", "No outlier"],
+        answer: "45"
+      },
+      {
+        text: "Which measure of center is usually most affected by an outlier?",
+        choices: ["Mean", "Median", "Mode", "IQR"],
+        answer: "Mean"
+      },
+      {
+        text: "Which data display is best for showing numerical data grouped into intervals?",
+        choices: ["Bar graph", "Histogram", "Two-way table", "Line graph"],
+        answer: "Histogram"
+      },
+      {
+        text: "A box plot shows the minimum, Q1, median, Q3, and maximum. What is this called?",
+        choices: ["Mean summary", "Five-number summary", "Frequency summary", "Mode summary"],
+        answer: "Five-number summary"
+      },
+      {
+        text: "Which display is best for showing change over time?",
+        choices: ["Line graph", "Box plot", "Two-way frequency table", "Histogram"],
+        answer: "Line graph"
+      },
+      {
+        text: `
+          Use the two-way frequency table below.
+          <table>
+            <tbody>
+              <tr>
+                <th>Preference</th>
+                <th>9th Grade</th>
+                <th>10th Grade</th>
+              </tr>
+              <tr>
+                <td>Online Notes</td>
+                <td>12</td>
+                <td>8</td>
+              </tr>
+              <tr>
+                <td>Paper Notes</td>
+                <td>6</td>
+                <td>14</td>
+              </tr>
+            </tbody>
+          </table>
+          Which grade level had more students prefer paper notes?
+        `,
+        choices: ["9th Grade", "10th Grade", "Both were equal", "Cannot be determined"],
+        answer: "10th Grade"
+      },
+      {
+        text: "A histogram has most values in the lower intervals and a long tail extending to the right. What shape is the distribution?",
+        choices: ["Symmetric", "Skewed right", "Skewed left", "No association"],
+        answer: "Skewed right"
+      }
+    ];
+
+    let currentQuestion = 0;
+    let timeLeft = 60;
+    let timerInterval;
+
+    function startQuiz() {
+      document.getElementById("intro").classList.add("hidden");
+      document.getElementById("quiz").classList.remove("hidden");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      clearInterval(timerInterval);
+      timeLeft = 60;
+
+      const q = questions[currentQuestion];
+
+      document.getElementById("questionNumber").textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+      document.getElementById("questionText").innerHTML = `<p>${q.text}</p>`;
+
+      const choicesDiv = document.getElementById("choices");
+      choicesDiv.innerHTML = "";
+
+      q.choices.forEach((choice, index) => {
+        choicesDiv.innerHTML += `
+          <label class="choice">
+            <input type="radio" name="answer" value="${choice}">
+            ${choice}
+          </label>
+        `;
+      });
+
+      const feedback = document.getElementById("feedback");
+      feedback.className = "feedback";
+      feedback.innerHTML = "";
+
+      updateTimer();
+      timerInterval = setInterval(countDown, 1000);
+    }
+
+    function updateTimer() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      document.getElementById("timer").textContent =
+        `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+    }
+
+    function countDown() {
+      timeLeft--;
+      updateTimer();
+
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        lockQuiz();
+      }
+    }
+
+    function submitAnswer() {
+      const selected = document.querySelector('input[name="answer"]:checked');
+      const feedback = document.getElementById("feedback");
+
+      if (!selected) {
+        feedback.className = "feedback bad";
+        feedback.innerHTML = "Please choose an answer before submitting.";
+        return;
+      }
+
+      const answer = selected.value;
+      const correct = questions[currentQuestion].answer;
+
+      if (answer === correct) {
+        clearInterval(timerInterval);
+        feedback.className = "feedback good";
+        feedback.innerHTML = "Correct! Moving to the next question...";
+
+        setTimeout(() => {
+          currentQuestion++;
+
+          if (currentQuestion >= questions.length) {
+            completeQuiz();
+          } else {
+            loadQuestion();
+          }
+        }, 800);
+
+      } else {
+        feedback.className = "feedback bad";
+        feedback.innerHTML = "Not quite. Try again before time runs out.";
+      }
+    }
+
+    function lockQuiz() {
+      document.getElementById("quiz").classList.add("hidden");
+      document.getElementById("locked").classList.remove("hidden");
+    }
+
+    function completeQuiz() {
+      document.getElementById("quiz").classList.add("hidden");
+      document.getElementById("complete").classList.remove("hidden");
+
+      const code =
+        "DATA-" +
+        Math.floor(1000 + Math.random() * 9000) +
+        "-U7";
+
+      document.getElementById("completionCode").textContent = code;
+    }
+  </script>
+
+</body>
+</html>
